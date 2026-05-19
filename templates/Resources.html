@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Resources</title>
+
+<style>
+body{
+  font-family: Arial;
+  margin:0;
+  background:#eef2f7;
+}
+
+/* NAVBAR */
+.nav{
+  background:#0b3d6d;
+  display:flex;
+  justify-content:center;
+  gap:30px;
+  padding:12px;
+}
+
+.nav a{
+  color:white;
+  text-decoration:none;
+  font-weight:bold;
+}
+
+/* TITLE */
+.title{
+  text-align:center;
+  margin:30px;
+  font-size:28px;
+}
+
+/* GRID */
+.resources-container{
+  max-width:1100px;
+  margin:auto;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:20px;
+  padding:20px;
+}
+
+/* CARD */
+.resource-card{
+  background:#123f73;
+  color:white;
+  padding:20px;
+  border-radius:10px;
+  text-align:center;
+  text-decoration:none;
+  transition:0.3s;
+  display:block;
+  font-size:16px;
+}
+
+.resource-card:hover{
+  background:#1c5a9e;
+  transform:translateY(-5px);
+}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .resources-container{
+    grid-template-columns:1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="nav">
+  <a href="{{ url_for('home') }}">Home</a>
+  <a href="{{ url_for('resources') }}">Resources</a>
+</div>
+
+<h1 class="title">Resources & Downloads</h1>
+
+<div class="resources-container">
+
+  <!-- ✅ FIXED -->
+  <a href="{{ url_for('handbook') }}" class="resource-card">
+    📘 Discipleship Handbook
+  </a>
+
+  <a href="#" class="resource-card">
+    📄 Church Forms
+  </a>
+
+  <a href="#" class="resource-card">
+    📂 Reports
+  </a>
+
+  <a href="/spread-the-word" class="resource-card">
+    📖 Spread the Word
+</a>
+
+</div>
+
+</body>
+</html>

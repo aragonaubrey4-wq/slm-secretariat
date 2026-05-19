@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Dashboard</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+    font-family: Arial;
+    margin: 0;
+    background: #f5f6fa;
+}
+
+.header {
+    background: #4b2aad;
+    color: white;
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.container {
+    padding: 20px;
+}
+
+.cards {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.card {
+    flex: 1;
+    background: #4b2aad;
+    color: white;
+    padding: 20px;
+    border-radius: 12px;
+}
+
+input {
+    padding: 10px;
+    width: 300px;
+    margin-bottom: 10px;
+}
+
+button {
+    padding: 10px;
+    margin-left: 10px;
+}
+
+table {
+    width: 100%;
+    background: white;
+    border-collapse: collapse;
+}
+
+th {
+    background: #4b2aad;
+    color: white;
+    padding: 10px;
+}
+
+td {
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+}
+
+.delete {
+    color: red;
+    text-decoration: none;
+}
+
+.logout {
+    background: white;
+    color: #4b2aad;
+    padding: 10px 20px;
+    border-radius: 10px;
+    text-decoration: none;
+}
+
+canvas {
+    background: white;
+    padding: 10px;
+    border-radius: 10px;
+    margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <h2>📊 Messages Dashboard</h2>
+    <a href="/admin/logout" class="logout">Logout</a>
+</div>
+
+<div class="container">
+
+<!-- 🔍 SEARCH -->
+<input type="text" id="searchInput" placeholder="Search name or email..." onkeyup="searchTable()">
+
+<!-- 📅 FILTER -->
+<button onclick="filterToday()">Today</button>
+<button onclick="showAll()">Show All</button>
+
+<!-- 📊 CARDS -->
+<div class="cards">
+    <div class="card">
+        <h3>Total Messages</h3>
+        <h1 id="totalCount">{{ messages|length }}</h1>
+    </div>
+
+    <div class="card">
+        <h3>Messages Today</h3>
+        <h1 id="todayCount">0</h1>
+    </div>
+</div>
+
+<!-- 📋 TABLE -->
+<table id="messageTable">
+<tr>
+    <th>Name</th>
+    <th>Email</th>
+    <th>Message</th>
+    <th>Date</th>
+    <th>Action</th>
+</tr>
+
+{% for msg in messages %}
+<tr>
+    <td>{{ msg.name }}</td>
+    <td>{{ msg.email }}</td>
+    <td>{{ msg.message }}</td>
+    <td class="date">{{ msg.date }}</td>
+    <td><a href="/delete_message/{{ msg.id }}" class="delete">Delete</a></td>
+</tr>
+{% endfor %}
+
+</table>
+
+<!-- 📊 CHART -->
+<canvas id="chart"></canvas>
+
+</div>
+
+<script>
+
+// 🔍 SEARCH FUNCTION
+function searchTable() {
+    let input = document.getElementById("searchInput").value.toLowerCase();
+    let rows = document.querySelectorAll("#messageTable tr");
+
+    rows.forEach((row, index) => {
+        if(index === 0) return;
+        let text = row.innerText.toLowerCase();
+        row.style.display = text.includes(input) ? "" : "none";
+    });
+}
+
+// 📅 FILTER TODAY
+function filterToday() {
+    let today = new Date().toISOString().split("T")[0];
+    let rows = document.querySelectorAll("#messageTable tr");
+
+    let count = 0;
+
+    rows.forEach((row, index) => {
+        if(index === 0) return;
+
+        let date = row.querySelector(".date").innerText;
+
+        if(date.startsWith(today)) {
+            row.style.display = "";
+            count++;
+        } else {
+            row.style.display = "none";
+        }
+    });
+
+    document.getElementById("todayCount").innerText = count;
+}
+
+// SHOW ALL
+function showAll() {
+    let rows = document.querySelectorAll("#messageTable tr");
+
+    rows.forEach(row => row.style.display = "");
+
+    document.getElementById("todayCount").innerText = 0;
+}
+
+// 📊 CHART DATA
+let dates = [];
+let counts = {};
+
+document.querySelectorAll(".date").forEach(el => {
+    let d = el.innerText.split("T")[0];
+    counts[d] = (counts[d] || 0) + 1;
+});
+
+for(let d in counts) {
+    dates.push(d);
+}
+
+// 📊 CREATE CHART
+new Chart(document.getElementById("chart"), {
+    type: "bar",
+    data: {
+        labels: dates,
+        datasets: [{
+            label: "Messages per Day",
+            data: Object.values(counts)
+        }]
+    }
+});
+
+</script>
+
+</body>
+</html>
